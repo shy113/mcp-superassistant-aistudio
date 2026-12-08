@@ -1,0 +1,91 @@
+{
+   "background": {
+      "service_worker": "background.js",
+      "type": "module"
+   },
+   "browser_specific_settings": {
+      "gecko": {
+         "data_collection_permissions": {
+            "optional": [
+               "technicalAndInteraction"
+            ],
+            "required": [
+               "none"
+            ]
+         },
+         "id": "admin@mcpsuperassistant.ai"
+      }
+   },
+   "commands": {
+      "capture-page": {
+         "description": "Send current page to your AI",
+         "suggested_key": {
+            "default": "Alt+Shift+A",
+            "mac": "Alt+Shift+A"
+         }
+      }
+   },
+   "content_scripts": [
+      {
+         "js": [
+            "content/index.iife.js"
+         ],
+         "matches": [
+            "*://*.gemini.google.com/*"
+         ],
+         "run_at": "document_idle"
+      },
+      {
+         "js": [
+            "content/index.iife.js"
+         ],
+         "matches": [
+            "*://*.aistudio.google.com/*"
+         ],
+         "run_at": "document_idle"
+      }
+   ],
+   "default_locale": "en",
+   "description": "MCP SuperAssistant",
+   "host_permissions": [
+      "*://*.gemini.google.com/*",
+      "*://*.aistudio.google.com/*"
+   ],
+   "icons": {
+      "128": "icon-128.png",
+      "16": "icon-16.png",
+      "34": "icon-34.png"
+   },
+   "manifest_version": 3,
+   "name": "MCP SuperAssistant (AI Studio Patched)",
+   "optional_host_permissions": [
+      "<all_urls>"
+   ],
+   "options_page": "options/index.html",
+   "permissions": [
+      "storage",
+      "clipboardWrite",
+      "tabs",
+      "scripting",
+      "activeTab",
+      "alarms"
+   ],
+   "version": "0.7.3",
+   "web_accessible_resources": [
+      {
+         "matches": [
+            "*://*.gemini.google.com/*",
+            "*://*.aistudio.google.com/*"
+         ],
+         "resources": [
+            "*.js",
+            "*.css",
+            "content/*.css",
+            "*.svg",
+            "icon-128.png",
+            "icon-34.png",
+            "icon-16.png"
+         ]
+      }
+   ]
+}
