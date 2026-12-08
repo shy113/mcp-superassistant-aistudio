@@ -36,3 +36,37 @@
 ```bash
 npx -y @srbhptl39/mcp-superassistant-proxy@latest --config "<你的 mcp_config.json 路径>" --outputTransport sse --port 3006
 ```
+
+## Windows 使用避坑指南
+
+### 1. 远程 HTTP / Streamable HTTP MCP 报 `TypeError: fetch failed`（连接超时）
+
+- **原因**：Node.js 命令行进程不会自动读取 Windows 系统代理；此外，Node.js 内置的 `fetch`（`undici`）默认会忽略 `HTTP_PROXY` / `HTTPS_PROXY` 环境变量，必须同时设置 `NODE_USE_ENV_PROXY=1`（Node.js v22.18+ / v24+ 原生支持）。
+- **解决**：在启动代理前设置环境变量（将 `7897` 替换为你的实际代理端口）：
+
+```powershell
+$env:HTTP_PROXY = "http://127.0.0.1:7897"
+$env:HTTPS_PROXY = "http://127.0.0.1:7897"
+$env:NO_PROXY = "localhost,127.0.0.1,::1"
+$env:NODE_USE_ENV_PROXY = "1"
+npx -y @srbhptl39/mcp-superassistant-proxy@latest --config "<你的 mcp_config.json 路径>" --outputTransport sse --port 3006
+```
+
+> 如果你在 PowerShell `$PROFILE` 里封装了 `proxy` / `unproxy` 快捷函数，记得把 `NO_PROXY` 和 `NODE_USE_ENV_PROXY` 也一并加进去。
+
+### 2. 开启 Clash 等代理的 TUN 模式后，侧边栏报 `SSE error: Failed to fetch`
+
+- **原因**：`mcp-superassistant-proxy` 默认参数为 `--host localhost`。在 Windows + Node.js 下，这通常只监听 IPv6 回环地址 `[::1]:3006` 而未监听 IPv4 `127.0.0.1:3006`。开启 TUN 模式（Fake-IP / 内置 DNS 接管，且常见配置默认不启用 TUN IPv6）后，浏览器会将 `localhost` 解析为 IPv4 或 Fake-IP，导致与 `[::1]:3006` 错开。
+- **解决**：
+  - **推荐方案（开关 TUN 均稳定且安全）**：启动命令显式绑定纯 IPv4 回环地址 `--host 127.0.0.1`（避免使用 `0.0.0.0` 将带终端权限的本地 MCP 暴露到局域网），同时在扩展侧边栏 `Settings` 中将连接地址改为 `http://127.0.0.1:3006/sse`：
+
+    ```powershell
+    npx -y @srbhptl39/mcp-superassistant-proxy@latest --config "<你的 mcp_config.json 路径>" --outputTransport sse --host 127.0.0.1 --port 3006
+    ```
+
+  - **备选方案**：关闭代理客户端的 TUN 模式，改用「系统代理 + 终端 `NODE_USE_ENV_PROXY=1` 代理环境变量」。
+
+### 3. 扩展管理页（`chrome://extensions`）报 `Extension context invalidated`
+
+- **原因**：这是 Chromium MV3 扩展的正常生命周期现象——当浏览器里已经打开了 AI Studio / Gemini 标签页时，如果你在扩展管理页重载、更新或替换了扩展，旧标签页残留的内容脚本会与新扩展实例断开连接，并在 30 秒健康检查或图标渲染时输出该日志。
+- **解决**：在扩展错误页点击「全部清除」，并切回**所有**已打开的 AI Studio / Gemini 标签页按 `F5`（或 `Ctrl + R`）刷新即可。
