@@ -25,6 +25,9 @@
    - 扩展 `GeminiAdapter` 的发送按钮选择器，兼容中文 `aria-label`（`发送`、`提交`）、新版 `button.send-button:not(.stop)` / `input-area-v2` 及输入区发送图标兜底查找，同时排除生成中的「停止」按钮，避免被远端旧配置覆盖。
    - 在 `GeminiAdapter.submitForm()` 中增加最长 3 秒轮询等待按钮可见且可用，并在点击未清空输入框或超时未找到按钮时，自动聚焦 `.ql-editor` 派发 `Enter` 键兜底提交。
    - 在 `scheduleCoalescedSubmit` 的最新轮次容器中补充 Gemini 的 `model-response` 与 `message-content`，避免长对话前序中断块拖慢后续自动提交。
+8. **修复 Gemini 浅色主题下工具调用卡片黑底暗字看不清**
+   - 增强 `Rl()` 的容器级背景检测：当 `.function-block` 位于 Gemini 的 `code-block` / `.formatted-code-block-internal-container` 内，或父级祖先元素实际背景为深色时，自动切换为 `theme-dark`（未挂载节点通过 `requestAnimationFrame` 二次校正）。
+   - 为 `gemini.google.com` 补充深色卡片高对比度样式兜底，避免在浅色页面中被深黑代码段容器覆盖导致文字不可见。
 
 ## 安装使用（macOS / Windows / Linux）
 
