@@ -28,6 +28,10 @@
 8. **修复 Gemini 浅色主题下工具调用卡片黑底暗字看不清**
    - 增强 `Rl()` 的容器级背景检测：当 `.function-block` 位于 Gemini 的 `code-block` / `.formatted-code-block-internal-container` 内，或父级祖先元素实际背景为深色时，自动切换为 `theme-dark`（未挂载节点通过 `requestAnimationFrame` 二次校正）。
    - 为 `gemini.google.com` 补充深色卡片高对比度样式兜底，避免在浅色页面中被深黑代码段容器覆盖导致文字不可见。
+9. **在 MCP 悬停菜单新增快捷 `MCP` 工具开关二级浮窗**
+   - 在输入框旁 `MCP` 按钮悬停菜单（`div.mcp-hover-overlay`）的 `Insert` 最上方新增 **`MCP`** 入口，悬停或点击后在右侧弹出二级工具管理浮窗。
+   - 复用侧边栏 `AvailableTools` 的 `Lu()` / `Hu()` 状态与 Server 分组逻辑（`Discovery`、`Browser`、按首个 `.` 拆分 Server 名），支持关键字过滤、`已启用 / 总数` 统计、`Enable all` / `Disable all`、按 Server 三态复选框批量启停及单工具精细勾选，并与右侧边栏实时同步。
+   - 采用独立内联样式与 Portal 挂载，完整适配明暗主题、视口边界自动翻转、悬停防抖以及与 `Tabs` 浮窗的互斥关闭。
 
 ## 安装使用（macOS / Windows / Linux）
 
