@@ -21,6 +21,10 @@
 6. **收紧生效站点与移除商店校验元数据**
    - 将 `manifest.json` 的 `content_scripts`、`host_permissions`、`web_accessible_resources` 收敛到仅对 **Google AI Studio**（`*://*.aistudio.google.com/*`）和 **Gemini**（`*://*.gemini.google.com/*`）生效，避免在 X / GitHub 等无关网页出现侧边栏。
    - 移除商店 `_metadata` 目录以及 `manifest.json` 中的 `key`、`update_url`，支持跨平台以「已解压的扩展程序」直接加载。
+7. **修复 Gemini 网页版自动提交不触发（中文界面 / 新版 DOM 按钮失配）**
+   - 扩展 `GeminiAdapter` 的发送按钮选择器，兼容中文 `aria-label`（`发送`、`提交`）、新版 `button.send-button:not(.stop)` / `input-area-v2` 及输入区发送图标兜底查找，同时排除生成中的「停止」按钮，避免被远端旧配置覆盖。
+   - 在 `GeminiAdapter.submitForm()` 中增加最长 3 秒轮询等待按钮可见且可用，并在点击未清空输入框或超时未找到按钮时，自动聚焦 `.ql-editor` 派发 `Enter` 键兜底提交。
+   - 在 `scheduleCoalescedSubmit` 的最新轮次容器中补充 Gemini 的 `model-response` 与 `message-content`，避免长对话前序中断块拖慢后续自动提交。
 
 ## 安装使用（macOS / Windows / Linux）
 
